@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.InsertDriveFile
+import androidx.compose.material.icons.filled.LaptopWindows
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlayArrow
@@ -105,6 +106,7 @@ fun categoryIcon(key: String): ImageVector = when {
     key == Keys.BESAR -> Icons.Filled.Storage
     key == Keys.SCREENSHOT -> Icons.Filled.Screenshot
     key == Keys.DOWNLOAD -> Icons.Filled.Download
+    key == Keys.BACKUP -> Icons.Filled.LaptopWindows
     key.startsWith(Keys.JENIS) ->
         runCatching { typeIcon(FileType.valueOf(key.removePrefix(Keys.JENIS))) }.getOrDefault(Icons.Filled.Folder)
     else -> Icons.Filled.Folder

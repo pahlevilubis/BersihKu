@@ -53,6 +53,7 @@ fun BersihKuRoot(vm: MainViewModel = viewModel()) {
             Screen.AppList -> AppsScreen(vm)
             Screen.TrashBin -> TrashScreen(vm)
             Screen.MovePicker -> MovePickerScreen(vm)
+            Screen.Backup -> BackupScreen(vm)
         }
         SnackbarHost(
             snackbar,
