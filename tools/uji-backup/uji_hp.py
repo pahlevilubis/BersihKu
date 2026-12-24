@@ -130,6 +130,7 @@ for r in daftar:
 cek('isi semua file sama persis dengan aslinya (GPS ikut)', not beda, beda)
 minta(T + 'selesai?gagal=0')
 cek('layar selesai', cari('^Backup selesai$', 15) is not None, teks())
+cek('kartu bilang semuanya sudah ada', any('Semuanya sudah ada di laptop' == t for t in teks()), teks())
 foto('6-selesai')
 
 # ---------- bersihkan ----------

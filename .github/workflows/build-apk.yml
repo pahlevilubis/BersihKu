@@ -4,6 +4,7 @@ on:
   push:
     branches-ignore:
       - build-log
+      - hasil-uji
   workflow_dispatch:
 
 permissions:

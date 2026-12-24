@@ -43,4 +43,4 @@ jobs:
         run: |
           mkdir -p /tmp/hasil && cd /tmp/hasil && git init -q && git config user.name ci && git config user.email ci@users.noreply.github.com
           git add -A && git commit -qm "Hasil uji ${GITHUB_SHA}" --allow-empty
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:build-log
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:hasil-uji
