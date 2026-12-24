@@ -50,11 +50,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bersihku.app.backup.BackupManager
 import com.bersihku.app.data.DAY
 import com.bersihku.app.data.Keys
 import com.bersihku.app.data.Safety
 import com.bersihku.app.data.ScannedFile
-import com.bersihku.app.data.Scanner
+import com.bersihku.app.data.Storage
 import com.bersihku.app.data.Trash
 import com.bersihku.app.data.formatAgo
 import com.bersihku.app.data.formatCount
@@ -73,11 +75,14 @@ private enum class SortBy(val label: String) {
 fun FileListScreen(vm: MainViewModel, key: String) {
     val ctx = LocalContext.current
     val r = vm.result
-    val cat = remember(r, key) { vm.category(key) }
-    if (r == null || cat == null) {
+    val isBackup = key == Keys.BACKUP
+    val backup by BackupManager.state.collectAsStateWithLifecycle()
+    val cat = remember(r, key, backup.safe) { vm.category(key) }
+    if (cat == null || (r == null && !isBackup)) {
         LaunchedEffect(Unit) { vm.back() }
         return
     }
+    val root = r?.root ?: Storage.root.absolutePath
     val selKey = selListKey(key)
     val selection = vm.selectionOf(selKey)
     val isDup = key == Keys.KEMBAR
@@ -86,7 +91,7 @@ fun FileListScreen(vm: MainViewModel, key: String) {
     var sortMenu by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
 
-    val labeled = remember(cat) { cat.files.map { it to Scanner.subLabel(key, it) } }
+    val labeled = remember(cat) { cat.files.map { it to vm.subLabel(key, it) } }
     val chips = remember(labeled) {
         labeled.groupBy { it.second }
             .map { (label, list) -> label to list.sumOf { it.first.size } }
@@ -137,8 +142,8 @@ fun FileListScreen(vm: MainViewModel, key: String) {
                     count = selectedFiles.size,
                     bytes = selectedBytes,
                     onClear = { vm.setSelection(selKey, emptySet()) },
-                    actions = listOf(
-                        BarAction("Pindahkan", Icons.Filled.DriveFileMove) {
+                    actions = listOfNotNull(
+                        if (isBackup) null else BarAction("Pindahkan", Icons.Filled.DriveFileMove) {
                             vm.startMove(selKey, selectedFiles.map { Trash.Target(it.path, it.size, false) })
                         },
                         BarAction("Hapus", Icons.Filled.Delete, danger = true) {
@@ -240,7 +245,7 @@ fun FileListScreen(vm: MainViewModel, key: String) {
                         val checked = f.path in selection
                         FileRow(
                             f = f,
-                            root = r.root,
+                            root = root,
                             checked = checked,
                             badge = if (!checked) "Disimpan" else null,
                             onToggle = { vm.toggle(selKey, f.path) },
@@ -252,7 +257,7 @@ fun FileListScreen(vm: MainViewModel, key: String) {
                 items(shown, key = { it.path }) { f ->
                     FileRow(
                         f = f,
-                        root = r.root,
+                        root = root,
                         checked = f.path in selection,
                         badge = null,
                         onToggle = { vm.toggle(selKey, f.path) },
@@ -274,7 +279,7 @@ fun FileListScreen(vm: MainViewModel, key: String) {
             onDismiss = { confirm = false },
         ) { permanent ->
             confirm = false
-            vm.delete(targets, permanent)
+            if (isBackup) vm.deleteBackedUp(targets, permanent) else vm.delete(targets, permanent)
         }
     }
 }

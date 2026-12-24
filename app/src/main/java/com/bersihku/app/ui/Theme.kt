@@ -1,8 +1,10 @@
 package com.bersihku.app.ui
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import com.bersihku.app.data.FileType
 
@@ -51,5 +53,8 @@ fun typeColor(t: FileType): Color = when (t) {
 
 @Composable
 fun BersihKuTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = BersihKuColors, content = content)
+    MaterialTheme(colorScheme = BersihKuColors) {
+        // Tanpa ini, teks di luar kartu tampil hitam di latar gelap
+        CompositionLocalProvider(LocalContentColor provides BersihKuColors.onBackground, content = content)
+    }
 }
