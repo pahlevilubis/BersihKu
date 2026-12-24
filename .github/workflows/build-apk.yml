@@ -52,7 +52,9 @@ jobs:
           if-no-files-found: error
 
       # APK juga diterbitkan di halaman Releases supaya bisa di-download langsung dari HP
+      # (hanya dari branch main; branch lain cuma dicek bisa di-build)
       - name: Terbitkan di Releases
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
