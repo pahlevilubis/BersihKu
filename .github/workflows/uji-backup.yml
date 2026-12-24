@@ -5,6 +5,7 @@ on:
   push:
     branches-ignore:
       - build-log
+      - hasil-uji
     paths:
       - "app/src/main/assets/**"
       - "app/src/main/java/com/bersihku/app/backup/**"

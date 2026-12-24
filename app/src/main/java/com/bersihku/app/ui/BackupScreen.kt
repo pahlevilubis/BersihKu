@@ -145,7 +145,7 @@ fun BackupScreen(vm: MainViewModel) {
                     if (st.items.isEmpty()) {
                         item { EmptyState(Icons.Filled.PhotoLibrary, "Tidak ada foto atau video", "Belum ada yang bisa dibackup dari HP ini.") }
                     } else {
-                        item { ChooseCard(st.items, st.off, chosen) { BackupManager.toggle(it) } }
+                        item { ChooseCard(st.items, st.off, chosen, st.safe) { BackupManager.toggle(it) } }
                         item {
                             Button(
                                 onClick = {
@@ -256,10 +256,15 @@ private fun ChooseCard(
     items: List<BackupItem>,
     off: Set<MediaGroup>,
     chosen: List<BackupItem>,
+    safe: List<ScannedFile>,
     onToggle: (MediaGroup) -> Unit,
 ) {
     val groups = remember(items) { items.groupBy { it.group }.toList().sortedByDescending { (_, l) -> l.sumOf { it.file.size } } }
     val copies = remember(items) { items.flatMap { it.copies } }
+    val fresh = remember(chosen, safe) {
+        val done = safe.mapTo(HashSet()) { it.path }
+        chosen.filter { it.file.path !in done }
+    }
     Panel {
         Text(
             "${formatCount(chosen.size)} foto & video",
@@ -267,7 +272,12 @@ private fun ChooseCard(
             fontWeight = FontWeight.Bold,
         )
         Text(
-            "${formatSize(chosen.sumOf { it.file.size })} akan dirapikan ke satu folder di laptop",
+            when {
+                chosen.isEmpty() -> "Centang dulu yang mau dibackup"
+                fresh.isEmpty() -> "Semuanya sudah ada di laptop"
+                safe.isEmpty() -> "${formatSize(chosen.sumOf { it.file.size })} akan dirapikan ke satu folder di laptop"
+                else -> "${formatCount(fresh.size)} file (${formatSize(fresh.sumOf { it.file.size })}) belum ada di laptop"
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

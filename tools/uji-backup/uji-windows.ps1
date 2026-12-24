@@ -124,7 +124,9 @@ Remove-Item "$bat*" -Force -ErrorAction SilentlyContinue
 $p = Start-Process java -ArgumentList @('-Dfile.encoding=UTF-8', '-cp', "`"$jar`"", 'UjiBackupKt', 'layani', "`"$hp`"", "`"$catatan`"", "`"$asli`"", "`"$bat`"") -PassThru -NoNewWindow -RedirectStandardOutput (Join-Path $kerja 's8.txt') -RedirectStandardError (Join-Path $kerja 's8.err')
 for ($i = 0; $i -lt 300 -and -not (Test-Path -LiteralPath "$bat.siap"); $i++) { Start-Sleep -Milliseconds 200 }
 [IO.File]::WriteAllText("$kerja\jawab.txt", "folder asal`r`n`"$tujuan`"`r`n`r`n`r`n")
-$keluar = & cmd.exe /d /c "`"`"$bat`" < `"$kerja\jawab.txt`"`"" 2>&1 | Out-String
+$q = Start-Process cmd.exe -ArgumentList '/d', '/c', "`"`"$bat`"`"" -PassThru -NoNewWindow -RedirectStandardInput "$kerja\jawab.txt" -RedirectStandardOutput "$kerja\layar.txt"
+if (-not $q.WaitForExit(120000)) { $q.Kill() }
+$keluar = Get-Content -LiteralPath "$kerja\layar.txt" -Raw
 Write-Host $keluar
 Cek 'folder salah ditolak lalu ditanya lagi' ($keluar -match 'tidak bisa dipakai')
 Cek 'selesai' ($keluar -match 'SELESAI')
