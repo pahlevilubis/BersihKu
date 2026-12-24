@@ -1,0 +1,20 @@
+15 android
+Performing Streamed Install
+Success
+
+  ok    halaman utama terbuka 
+  ok    foto & video ditemukan 
+  ok    izin lokasi foto diberikan lewat dialog 
+  ok    alamat dan kode tampil 
+  ok    layanan latar depan jalan 
+  ok    halaman laptop 
+  ok    BackupFoto.bat terisi alamat & kunci 
+(200, b'BERSIHKU 1\nsdk_gphone64_x86_64')
+  ok    tetap jalan saat layar mati 
+  ok    isi semua file sama persis dengan aslinya (GPS ikut) 
+  ok    layar selesai 
+  ok    daftar yang aman terbuka 
+  ok    hanya file yang berubah yang tertinggal di HP 
+  ok    file yang dihapus masih ada di Tempat Sampah 
+  ok    tidak ada crash 
+SEMUA LULUS
