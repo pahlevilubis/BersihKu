@@ -33,6 +33,7 @@ object Keys {
     const val BESAR = "besar"
     const val SCREENSHOT = "screenshot"
     const val DOWNLOAD = "download"
+    const val BACKUP = "backup"
     const val JENIS = "jenis:"
 }
 
