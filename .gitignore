@@ -12,3 +12,6 @@ captures/
 *.jks
 key.properties
 .env
+
+# Hasil uji
+uji.jar

@@ -23,17 +23,7 @@ object Scanner {
     private val junkExt = setOf("tmp", "temp", "log", "crdownload", "part", "partial")
     private val dupTypes = setOf(FileType.FOTO, FileType.VIDEO, FileType.AUDIO, FileType.DOKUMEN, FileType.ARSIP)
 
-    fun typeOf(name: String): FileType {
-        return when (name.substringAfterLast('.', "").lowercase()) {
-            "jpg", "jpeg", "png", "webp", "heic", "heif", "gif", "bmp", "dng" -> FileType.FOTO
-            "mp4", "mkv", "3gp", "mov", "avi", "webm", "m4v" -> FileType.VIDEO
-            "mp3", "m4a", "aac", "wav", "ogg", "opus", "flac", "amr", "wma", "mid", "midi" -> FileType.AUDIO
-            "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "rtf", "odt", "epub" -> FileType.DOKUMEN
-            "apk", "apks", "xapk", "apkm" -> FileType.APK
-            "zip", "rar", "7z", "tar", "gz" -> FileType.ARSIP
-            else -> FileType.LAINNYA
-        }
-    }
+    fun typeOf(name: String): FileType = fileTypeOf(name)
 
     /** Label sub-kelompok untuk tombol filter di daftar file. */
     fun subLabel(key: String, f: ScannedFile): String {
