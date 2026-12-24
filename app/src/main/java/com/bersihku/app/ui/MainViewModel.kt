@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.bersihku.app.backup.BackupManager
 import com.bersihku.app.data.AppInfo
 import com.bersihku.app.data.Apps
 import com.bersihku.app.data.Category
@@ -18,6 +19,7 @@ import com.bersihku.app.data.Perms
 import com.bersihku.app.data.Safety
 import com.bersihku.app.data.ScanProgress
 import com.bersihku.app.data.ScanResult
+import com.bersihku.app.data.ScannedFile
 import com.bersihku.app.data.Scanner
 import com.bersihku.app.data.Storage
 import com.bersihku.app.data.StorageInfo
@@ -38,6 +40,7 @@ sealed interface Screen {
     data object AppList : Screen
     data object TrashBin : Screen
     data object MovePicker : Screen
+    data object Backup : Screen
 }
 
 class UiMessage(val text: String, val actionLabel: String? = null, val action: (() -> Unit)? = null)
@@ -157,6 +160,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun category(key: String): Category? {
+        if (key == Keys.BACKUP) {
+            return Category(
+                Keys.BACKUP, "Sudah aman di laptop",
+                "Isi file-file ini sudah dicocokkan sama persis dengan salinannya di laptop. Setelah dihapus dari HP, " +
+                    "salinan di laptop jadi satu-satunya, dan foto WhatsApp tidak bisa dibuka lagi dari chat-nya.",
+                Safety.CEK_DULU, BackupManager.state.value.safe, emptySet(),
+            )
+        }
         val r = result ?: return null
         if (key.startsWith(Keys.JENIS)) {
             val t = runCatching { FileType.valueOf(key.removePrefix(Keys.JENIS)) }.getOrNull() ?: return null
@@ -179,6 +190,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return out
     }
 
+    fun subLabel(key: String, f: ScannedFile): String =
+        if (key == Keys.BACKUP) BackupManager.groupLabel(f.path) else Scanner.subLabel(key, f)
+
     // ---------------- Pilihan ----------------
 
     fun selectionOf(key: String): Set<String> = selections[key] ?: emptySet()
@@ -194,6 +208,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------------- Hapus ----------------
 
+    /** Hapus file yang sudah ada di laptop. Yang berubah sejak dibackup dilewati. */
+    fun deleteBackedUp(targets: List<Trash.Target>, permanent: Boolean) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) { targets.filter { BackupManager.isStillSafe(ctx, it.path) } }
+            if (ok.isEmpty()) {
+                message = UiMessage("File-nya sudah berubah sejak dibackup, jadi tidak dihapus. Backup dulu sekali lagi.")
+            } else {
+                delete(ok, permanent)
+            }
+        }
+    }
+
     fun delete(targets: List<Trash.Target>, permanent: Boolean) {
         if (targets.isEmpty()) return
         viewModelScope.launch {
@@ -208,6 +234,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val s = selections[k] ?: continue
                 if (s.any { it in done }) selections[k] = s.filterTo(HashSet()) { it !in done }
             }
+            if (out.doneDirs.isEmpty()) BackupManager.forget(ctx, done) else BackupManager.invalidate()
             fsVersion++
             storage = Storage.read(ctx)
             refreshTrash()
@@ -273,6 +300,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (moves.isNotEmpty()) {
             val r = result
             if (r != null) result = withContext(Dispatchers.Default) { r.relocate(moves) }
+            BackupManager.invalidate()
         }
         fsVersion++
     }
@@ -331,6 +359,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             busy = "Mengembalikan file…"
             val n = withContext(Dispatchers.IO) { Trash.restore(ctx, ids) }
+            BackupManager.invalidate()
             fsVersion++
             selections[SEL_TRASH] = emptySet()
             refreshTrash()

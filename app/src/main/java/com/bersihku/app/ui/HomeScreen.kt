@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.DriveFileMove
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.LaptopWindows
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RestoreFromTrash
@@ -64,6 +65,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bersihku.app.backup.BackupManager
 import com.bersihku.app.data.Category
 import com.bersihku.app.data.FileType
 import com.bersihku.app.data.Keys
@@ -89,6 +92,7 @@ fun HomeScreen(vm: MainViewModel) {
     val safeBytes = remember(safe) { safe.sumOf { it.size } }
     var confirmSafe by remember { mutableStateOf(false) }
     var confirmEmptyTrash by remember { mutableStateOf(false) }
+    val backup by BackupManager.state.collectAsStateWithLifecycle()
     val sys = WindowInsets.systemBars.asPaddingValues()
 
     LazyColumn(
@@ -124,6 +128,22 @@ fun HomeScreen(vm: MainViewModel) {
             item { ScanProgressCard(p) { vm.cancelScan() } }
         } else {
             item { ScanButton(r) { vm.startScan() } }
+        }
+
+        if (vm.hasFileAccess) {
+            item {
+                NavCard(
+                    Icons.Filled.LaptopWindows,
+                    Mint,
+                    "Backup foto & video ke laptop",
+                    when {
+                        backup.phase == BackupManager.Phase.MENGIRIM && backup.planBytes > 0 ->
+                            "Sedang menyalin: ${(backup.doneBytes * 100 / backup.planBytes).coerceIn(0L, 100L)}%. Ketuk untuk melihat."
+                        backup.running -> "Menunggu laptop. Ketuk untuk melihat alamatnya."
+                        else -> "Dari kamera, hasil edit, WhatsApp, dan lainnya, rapi di satu folder. Setelah aman, bisa dibersihkan dari HP."
+                    },
+                ) { vm.open(Screen.Backup) }
+            }
         }
 
         if (r != null && p == null) {
@@ -365,7 +385,7 @@ private fun PermissionCard(onGrant: () -> Unit) {
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                "Semua pemeriksaan dilakukan di HP-mu sendiri. BersihKu tidak memakai internet sama sekali.",
+                "Semua pemeriksaan dilakukan di HP-mu sendiri. Tidak ada yang dikirim ke internet.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
@@ -688,7 +708,7 @@ private fun TrashCard(items: List<Trash.Item>, onOpen: () -> Unit, onEmpty: () -
 @Composable
 private fun Footer() {
     Text(
-        "BersihKu 1.1 • dibuat oleh Pahlevi Lubis",
+        "BersihKu 1.2 • dibuat oleh Pahlevi Lubis",
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
