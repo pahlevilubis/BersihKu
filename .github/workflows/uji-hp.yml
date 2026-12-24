@@ -2,8 +2,6 @@ name: Uji di HP tiruan
 
 # Menjalankan APK di emulator Android 15 dan mencoba menu Backup sampai selesai
 on:
-  push:
-    branches: [backup-foto]
   workflow_dispatch:
 
 permissions:
